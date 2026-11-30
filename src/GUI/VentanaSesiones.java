@@ -36,7 +36,7 @@ public class VentanaSesiones extends JFrame {
 
 		setTitle("Cine - Sesiones de " + pelicula.getNombre());
 		setSize(900, 600);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLocationRelativeTo(null);
 		setLayout(new BorderLayout());
 
@@ -107,7 +107,7 @@ public class VentanaSesiones extends JFrame {
 		
 		List<Sesion> sesionesPelicula = new ArrayList<>();
 		for (Sesion s : sesiones) {
-			if (s.getPelicula().getNombre().equals(pelicula.getNombre())) {
+			if (s.getPelicula().getId().equals(pelicula.getId())) {
 				sesionesPelicula.add(s);
 				modelo.addRow(new Object[] {
 						s.getHora(),

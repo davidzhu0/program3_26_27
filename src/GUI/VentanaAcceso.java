@@ -47,7 +47,7 @@ public class VentanaAcceso extends JFrame {
 		setTitle("Cine - Acceso");
 		setSize(950, 600);
 		setLocationRelativeTo(null);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLayout(new BorderLayout());
 
 		add(crearBarraSuperior(), BorderLayout.NORTH);

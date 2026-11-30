@@ -1,6 +1,7 @@
 package GUI;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.FlowLayout;
@@ -31,6 +32,8 @@ public class VentanaCartelera extends JFrame {
 	private JLabel lblPagina;
 	private JButton btnAnterior;
 	private JButton btnSiguiente;
+	private CardLayout cardLayout;
+	private JPanel panelCentral;
 
 	private static final long serialVersionUID = 1L;
 
@@ -50,6 +53,10 @@ public class VentanaCartelera extends JFrame {
 		setLayout(new BorderLayout());
 
 		add(crearBarraSuperior(), BorderLayout.NORTH);
+		cardLayout = new CardLayout();
+		panelCentral = new JPanel(cardLayout);
+
+		add(panelCentral, BorderLayout.CENTER);
 
 		JPanel contenido = new JPanel(new BorderLayout(10, 10));
 		contenido.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));

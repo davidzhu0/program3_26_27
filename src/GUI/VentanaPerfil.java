@@ -33,7 +33,7 @@ public class VentanaPerfil extends JFrame {
 		setTitle("Cine - Mi perfil");
 		setSize(950, 600);
 		setLocationRelativeTo(null);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLayout(new BorderLayout());
 
 		add(crearBarraSuperior(), BorderLayout.NORTH);
