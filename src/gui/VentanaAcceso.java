@@ -175,6 +175,10 @@ public class VentanaAcceso extends JFrame {
 		usuarios.add(new Usuario("U" + (usuarios.size() + 1), usuario, correo, contrasena, Socio.BASE));
 		JOptionPane.showMessageDialog(this, "Cuenta creada. Ya puedes iniciar sesión.");
 		txLogin.setText(usuario);
+		txRegistro.setText("");
+		txCorreo.setText("");
+		psRegistro.setText("");
+		psRepetir.setText("");
 	}
 
 	public static void main(String[] args) {
