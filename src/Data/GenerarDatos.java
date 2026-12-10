@@ -14,7 +14,7 @@ import domain.Sesion;
 public class GenerarDatos {
 
 	private static LocalDate inicio = LocalDate.of(2026, 1, 5);
-	private static int maxnum = 10;
+	private static int maxnum = 12;
 	private static LocalTime[] horarios = { LocalTime.of(12, 0), LocalTime.of(17, 0), LocalTime.of(22, 0) };
 	private static double precio = 5.50;
 	private static long semilla = 42;
