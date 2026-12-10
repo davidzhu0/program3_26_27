@@ -7,10 +7,10 @@ import java.util.List;
 
 import Data.GenerarDatos;
 import Data.LeerCSV;
-import GUI.VentanaCartelera;
 import domain.Pelicula;
 import domain.Sala;
 import domain.Sesion;
+import gui.VentanaCartelera;
 
 public class main {
 
