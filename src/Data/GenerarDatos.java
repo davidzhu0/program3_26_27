@@ -16,7 +16,7 @@ public class GenerarDatos {
 	private static LocalDate inicio = LocalDate.of(2026, 1, 5);
 	private static int maxnum = 12;
 	private static LocalTime[] horarios = { LocalTime.of(12, 0), LocalTime.of(17, 0), LocalTime.of(22, 0) };
-	private static double precio = 5.50;
+	private static double precio = 9.90;
 	private static long semilla = 42;
 
 	public static List<Sala> crearSalas() {
@@ -107,8 +107,7 @@ public class GenerarDatos {
 
 						Pelicula p = cartelera.get(i);
 						String id = fecha + "-S" + sala.getNumero() + "-" + hora;
-						sesiones.add(new Sesion(id, p, sala, fecha, hora, precio));
-					}
+						sesiones.add(new Sesion(id, p, sala, fecha, hora, calcularPrecio(fecha, hora)));					}
 				}
 			}
 		}
@@ -125,5 +124,12 @@ public class GenerarDatos {
 			}
 		}
 		return resultado;
+	}
+	
+	private static double calcularPrecio(LocalDate fecha, LocalTime hora) {
+		if (fecha.getDayOfWeek() == java.time.DayOfWeek.WEDNESDAY) {
+			return 4.90;
+		}
+		return precio;
 	}
 }
