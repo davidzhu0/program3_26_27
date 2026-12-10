@@ -18,6 +18,7 @@ public class Header extends JPanel {
 	private JButton bValoradas = new JButton("Mejor valoradas");
 	private JButton bResenas = new JButton("Reseñas");
 	private JButton bPerfil = new JButton("Mi perfil");
+	private JButton bJuego = new JButton("Juego");
 
 	public Header() {
 		setLayout(new BorderLayout());
@@ -35,6 +36,7 @@ public class Header extends JPanel {
 		pMenu.add(bValoradas);
 		pMenu.add(bResenas);
 		pMenu.add(bPerfil);
+		pMenu.add(bJuego);
 		add(pMenu, BorderLayout.EAST);
 	}
 
@@ -52,5 +54,8 @@ public class Header extends JPanel {
 
 	public JButton getbPerfil() {
 		return bPerfil;
+	}                          
+	public JButton getbJuego() {
+		return bJuego; 
 	}
 }

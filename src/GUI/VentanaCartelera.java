@@ -20,6 +20,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -89,6 +90,10 @@ public class VentanaCartelera extends JFrame {
 		header.getbPerfil().addActionListener(e -> {
 			abrirPerfil();
 			setVisible(false);
+		});
+		
+		header.getbJuego().addActionListener(e->{
+			abrirJuego();
 		});
 
 		return header;
@@ -214,5 +219,15 @@ public class VentanaCartelera extends JFrame {
 
 	public void setUsuario(Usuario usuario) {
 		this.usuario = usuario;
+	}
+	
+	public void abrirJuego() {
+	    if (usuario == null) {
+	        JOptionPane.showMessageDialog(this, "Inicia sesión para poder jugar y ganar entradas.");
+	        new VentanaAcceso(this, this).setVisible(true);
+	        setVisible(false);
+	    } else {
+	        new VentanaPremio(usuario).setVisible(true);
+	    }
 	}
 }

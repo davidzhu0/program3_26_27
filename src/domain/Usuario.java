@@ -7,6 +7,7 @@ public class Usuario {
 	private String correo;
 	private String contrasena;
 	private Socio socio;
+	private int entradasGratis = 0;
 
 	public Usuario(String idUsuario, String nombre, String correo, String contrasena, Socio socio) {
 		super();
@@ -61,5 +62,11 @@ public class Usuario {
 	public String toString() {
 		return "Usuario [idUsuario=" + idUsuario + ", nombre=" + nombre + ", correo=" + correo + ", socio=" + socio
 				+ "]";
+	}
+	public int getEntradasGratis() {
+		return entradasGratis;
+	}
+	public void setEntradasGratis(int entradasGratis) {
+		this.entradasGratis = entradasGratis;
 	}
 }
