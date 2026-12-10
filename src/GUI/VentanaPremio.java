@@ -1,5 +1,3 @@
-//IAG (herramienta: Claude)
-//SIN CAMBIOS
 package GUI;
 
 import java.awt.BorderLayout;
@@ -29,13 +27,13 @@ public class VentanaPremio extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	private static final int NUMEROS = 10; // números del 0 al 9
+	private static final int NUMEROS = 10;
 	private static final int TIRADAS_MAX = 3;
 
 	private transient Usuario usuario;
 	private JLabel[] rodillos = new JLabel[3];
 	private int[] resultado = new int[3];
-	private JButton bBoton = new JButton("DETENER (o pulsa ESPACIO)");
+	private JButton bBoton = new JButton("DETENER");
 	private JLabel lbTiradas = new JLabel("", SwingConstants.CENTER);
 	private int tiradasRestantes = TIRADAS_MAX;
 	private volatile boolean girando = false;
@@ -45,7 +43,7 @@ public class VentanaPremio extends JFrame {
 	public VentanaPremio(Usuario usuario) {
 		this.usuario = usuario;
 
-		setTitle("Cine - Tragaperras");
+		setTitle("Cine - Juego");
 		setSize(500, 350);
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -80,18 +78,17 @@ public class VentanaPremio extends JFrame {
 
 		bBoton.addActionListener(e -> pulsarBoton());
 
-		// Evento de teclado: la barra espaciadora hace lo mismo que el botón
+		//barra espaciadora para tambien
 		bBoton.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyPressed(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_SPACE) {
-					e.consume(); // para que el botón no haga también su clic
 					pulsarBoton();
 				}
 			}
 		});
 
-		// Al cerrar la ventana se para el hilo
+		// para hilo al cerrar ventana
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -99,12 +96,10 @@ public class VentanaPremio extends JFrame {
 			}
 		});
 
-		// Los números empiezan a moverse nada más abrir la ventana
 		empezarAGirar();
 		SwingUtilities.invokeLater(() -> bBoton.requestFocusInWindow());
 	}
 
-	// Si está girando, lo detiene; si está parado y quedan tiradas, vuelve a girar
 	private void pulsarBoton() {
 		if (girando) {
 			detener();
@@ -115,10 +110,9 @@ public class VentanaPremio extends JFrame {
 
 	private void empezarAGirar() {
 		girando = true;
-		ponerFondo(Color.WHITE); // por si venía en amarillo de un premio anterior
+		ponerFondo(Color.WHITE); 
 		bBoton.setText("DETENER (o pulsa ESPACIO)");
 
-		// Hilo independiente de la GUI: cambia los números sin bloquear la ventana
 		hilo = new Thread(() -> {
 			try {
 				while (girando) {
@@ -130,13 +124,13 @@ public class VentanaPremio extends JFrame {
 					Thread.sleep(70);
 				}
 			} catch (InterruptedException ex) {
-				Thread.currentThread().interrupt(); // se ha pedido parar el hilo
+				Thread.currentThread().interrupt(); 
 			}
 		});
 		hilo.start();
 	}
 
-	// Para los 3 rodillos a la vez y comprueba el premio
+	
 	private void detener() {
 		pararHilo();
 		tiradasRestantes--;
