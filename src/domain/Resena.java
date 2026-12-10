@@ -6,6 +6,9 @@ public class Resena {
 	private Pelicula pelicula;
 	private String usuario;
 	private String texto;
+	private int notaGeneral;
+	private int notaDireccion;
+	private int notaReparto;
 
 	public Resena() {
 		super();
@@ -16,6 +19,12 @@ public class Resena {
 		this.pelicula = pelicula;
 		this.usuario = usuario;
 		this.texto = texto;
+	}
+	public Resena(Pelicula pelicula, String usuario, String texto, int notaGeneral, int notaDireccion, int notaReparto) {
+		this(pelicula, usuario, texto);
+		this.notaGeneral = notaGeneral;
+		this.notaDireccion = notaDireccion;
+		this.notaReparto = notaReparto;
 	}
 
 	public Pelicula getPelicula() {
@@ -40,6 +49,17 @@ public class Resena {
 
 	public void setTexto(String texto) {
 		this.texto = texto;
+	}
+	public int getNotaGeneral() {
+		return notaGeneral;
+	}
+
+	public int getNotaDireccion() {
+		return notaDireccion;
+	}
+
+	public int getNotaReparto() {
+		return notaReparto;
 	}
 
 	@Override

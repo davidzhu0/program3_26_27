@@ -7,7 +7,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
-
+import javax.swing.JOptionPane;
+import domain.Resena;
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
@@ -75,6 +76,26 @@ public class VentanaReseñas extends JFrame {
 				mostrarPelicula(p);
 			}
 		});
+		bEnviar.addActionListener(e -> {
+			Pelicula p = (Pelicula) cbPeliculas.getSelectedItem();
+			String com = comentario.getText().trim();
+			if (com.isEmpty()) {
+				JOptionPane.showMessageDialog(this, "Escribe un comentario.");
+				return;
+			}
+
+			String usuario = "Anónimo";
+			if (cartelera != null && cartelera.getUsuario() != null) {
+				usuario = cartelera.getUsuario().getNombre();
+			}
+
+			Resena r = new Resena(p, usuario, com,
+					(int) spGeneral.getValue(), (int) spDireccion.getValue(), (int) spReparto.getValue());
+			p.getResenas().add(r);
+
+			JOptionPane.showMessageDialog(this, "¡Valoración enviada!");
+			mostrarPelicula(p);
+		});
 	}
 	private JPanel crearPanelArriba() {
 		JLabel lbTitulo = new JLabel("Valorar una película");
@@ -132,10 +153,30 @@ public class VentanaReseñas extends JFrame {
 		JPanel pDerecha = new JPanel(new BorderLayout(0, 15));
 		pDerecha.setOpaque(false);
 		pDerecha.add(pTextos, BorderLayout.NORTH);
+		pDerecha.add(crearFormulario(), BorderLayout.CENTER);
 		tarjeta.add(pDerecha, BorderLayout.CENTER);
 
 		return tarjeta;
 	}
+	private JPanel crearFormulario() {
+		JPanel pNotas = new JPanel(new GridLayout(3, 2, 10, 8));
+		pNotas.setOpaque(false);
+		pNotas.add(new JLabel("Valoración general (1-10)"));
+		pNotas.add(spGeneral);
+		pNotas.add(new JLabel("Dirección (1-10)"));
+		pNotas.add(spDireccion);
+		pNotas.add(new JLabel("Reparto (1-10)"));
+		pNotas.add(spReparto);
+
+
+		JPanel panel = new JPanel(new BorderLayout(0, 10));
+		panel.setOpaque(false);
+		panel.add(pNotas, BorderLayout.NORTH);
+		panel.add(new JScrollPane(comentario), BorderLayout.CENTER);
+		panel.add(bEnviar, BorderLayout.SOUTH);
+		return panel;
+	}
+
 	
 	
 	private void mostrarPelicula(Pelicula p) {
@@ -146,7 +187,10 @@ public class VentanaReseñas extends JFrame {
 		pPoster.add(VentanaCartelera.crearPoster(p, 170, 255), BorderLayout.NORTH);
 		pPoster.revalidate();
 		pPoster.repaint();
-
+		spGeneral.setValue(5);
+		spDireccion.setValue(5);
+		spReparto.setValue(5);
+		comentario.setText("");
 		cardLayout.show(pCentro, "tarjeta");
 	}
 
