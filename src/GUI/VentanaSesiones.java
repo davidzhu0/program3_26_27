@@ -6,10 +6,13 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -78,9 +81,13 @@ public class VentanaSesiones extends JFrame {
 				BorderFactory.createLineBorder(Color.LIGHT_GRAY),
 				BorderFactory.createEmptyBorder(15, 15, 15, 15)));
 
+		JLabel lblPoster = VentanaCartelera.crearPoster(pelicula, 140, 210);
+
 		JLabel lblTitulo = new JLabel(pelicula.getNombre());
 		lblTitulo.setFont(new Font("Arial", Font.BOLD, 20));
 
+		panel.add(lblPoster);
+		panel.add(Box.createVerticalStrut(10));
 		panel.add(lblTitulo);
 		panel.add(new JLabel(pelicula.getGenero()));
 		panel.add(new JLabel("Edad: +" + pelicula.getEdadMinima()));
@@ -95,7 +102,7 @@ public class VentanaSesiones extends JFrame {
 		lblSesiones.setFont(new Font("Arial", Font.BOLD, 20));
 		panel.add(lblSesiones, BorderLayout.NORTH);
 
-		String[] columnas = { "Hora", "Sala", "Precio" };
+		String[] columnas = { "Fecha", "Hora", "Sala", "Precio" };
 		DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
 			private static final long serialVersionUID = 1L;
 
@@ -105,14 +112,16 @@ public class VentanaSesiones extends JFrame {
 			}
 		};
 		
+		DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.forLanguageTag("es-ES"));
 		List<Sesion> sesionesPelicula = new ArrayList<>();
 		for (Sesion s : sesiones) {
 			if (s.getPelicula().getId().equals(pelicula.getId())) {
 				sesionesPelicula.add(s);
 				modelo.addRow(new Object[] {
+						s.getFecha().format(formatoFecha),
 						s.getHora(),
 						"Sala " + s.getSala().getNumero(),
-						s.getPrecio() + " €"
+						String.format("%.2f €", s.getPrecio())
 				});
 			}
 		}

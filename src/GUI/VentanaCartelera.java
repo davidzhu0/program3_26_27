@@ -4,19 +4,24 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 import domain.Pelicula;
 import domain.Sesion;
@@ -47,7 +52,7 @@ public class VentanaCartelera extends JFrame {
 		this.sesiones = sesiones;
 
 		setTitle("Cine - Cartelera");
-		setSize(900, 600);
+		setSize(1000, 680);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);
 		setLayout(new BorderLayout());
@@ -89,24 +94,45 @@ public class VentanaCartelera extends JFrame {
 		return header;
 	}
 
+	public static JLabel crearPoster(Pelicula p, int ancho, int alto) {
+		JLabel lblPoster = new JLabel("Sin póster", SwingConstants.CENTER);
+		lblPoster.setPreferredSize(new Dimension(ancho, alto));
+		File f = new File("resources/images/posters/" + p.getId() + ".jpg");
+		if (f.exists()) {
+			Image img = new ImageIcon(f.getPath()).getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
+			lblPoster.setText(null);
+			lblPoster.setIcon(new ImageIcon(img));
+		} else {
+			lblPoster.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+		}
+		return lblPoster;
+	}
+
 	private JPanel crearTarjeta(Pelicula p) {
-		JPanel tarjeta = new JPanel();
-		tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
+		JPanel tarjeta = new JPanel(new BorderLayout(12, 0));
 		tarjeta.setBackground(Color.WHITE);
 		tarjeta.setBorder(BorderFactory.createCompoundBorder(
 				BorderFactory.createLineBorder(Color.LIGHT_GRAY),
-				BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+				BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 		tarjeta.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+		JPanel textos = new JPanel();
+		textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
+		textos.setOpaque(false);
 
 		JLabel lblTitulo = new JLabel(p.getNombre());
 		lblTitulo.setFont(new Font("Arial", Font.BOLD, 16));
+		lblTitulo.setToolTipText(p.getNombre());
 
 		JLabel lblGenero = new JLabel(p.getGenero());
 		JLabel lblEdad = new JLabel("Edad: +" + p.getEdadMinima());
 
-		tarjeta.add(lblTitulo);
-		tarjeta.add(lblGenero);
-		tarjeta.add(lblEdad);
+		textos.add(lblTitulo);
+		textos.add(lblGenero);
+		textos.add(lblEdad);
+
+		tarjeta.add(crearPoster(p, 70, 105), BorderLayout.WEST);
+		tarjeta.add(textos, BorderLayout.CENTER);
 
 		tarjeta.addMouseListener(new MouseAdapter() {
 			@Override
