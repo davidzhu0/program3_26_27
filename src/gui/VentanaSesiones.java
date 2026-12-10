@@ -6,15 +6,19 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -98,11 +102,38 @@ public class VentanaSesiones extends JFrame {
 	private JPanel crearPanelSesiones(List<Sesion> sesiones) {
 		JPanel panel = new JPanel(new BorderLayout(5, 10));
 
+		// Sesiones de esta película agrupadas por día (TreeMap -> días ordenados)
+		Map<LocalDate, List<Sesion>> sesionesPorDia = new TreeMap<>();
+		for (Sesion s : sesiones) {
+			if (s.getPelicula().getId().equals(pelicula.getId())) {
+				sesionesPorDia.putIfAbsent(s.getFecha(), new ArrayList<>());
+				sesionesPorDia.get(s.getFecha()).add(s);
+			}
+		}
+
+		if (sesionesPorDia.isEmpty()) {
+			panel.add(new JLabel("No hay sesiones para esta película."), BorderLayout.CENTER);
+			return panel;
+		}
+
+		// Arriba: título + desplegable con los días
+		DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("EEEE dd/MM", Locale.forLanguageTag("es-ES"));
+		JComboBox<String> comboDias = new JComboBox<>();
+		List<LocalDate> dias = new ArrayList<>(sesionesPorDia.keySet());
+		for (LocalDate d : dias) {
+			comboDias.addItem(d.format(formatoFecha));
+		}
+
 		JLabel lblSesiones = new JLabel("Sesiones");
 		lblSesiones.setFont(new Font("Arial", Font.BOLD, 20));
-		panel.add(lblSesiones, BorderLayout.NORTH);
+		JPanel arriba = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+		arriba.add(lblSesiones);
+		arriba.add(new JLabel("Día:"));
+		arriba.add(comboDias);
+		panel.add(arriba, BorderLayout.NORTH);
 
-		String[] columnas = { "Fecha", "Hora", "Sala", "Precio" };
+		// Tabla: solo hora, sala y precio del día elegido
+		String[] columnas = { "Hora", "Sala", "Precio" };
 		DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
 			private static final long serialVersionUID = 1L;
 
@@ -111,41 +142,40 @@ public class VentanaSesiones extends JFrame {
 				return false;
 			}
 		};
-		
-		DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.forLanguageTag("es-ES"));
-		List<Sesion> sesionesPelicula = new ArrayList<>();
-		for (Sesion s : sesiones) {
-			if (s.getPelicula().getId().equals(pelicula.getId())) {
-				sesionesPelicula.add(s);
+
+		List<Sesion> sesionesDelDia = new ArrayList<>();
+		Runnable cargarDia = () -> {
+			LocalDate dia = dias.get(comboDias.getSelectedIndex());
+			sesionesDelDia.clear();
+			sesionesDelDia.addAll(sesionesPorDia.get(dia));
+			modelo.setRowCount(0);
+			for (Sesion s : sesionesDelDia) {
 				modelo.addRow(new Object[] {
-						s.getFecha().format(formatoFecha),
 						s.getHora(),
 						"Sala " + s.getSala().getNumero(),
 						String.format("%.2f €", s.getPrecio())
 				});
 			}
-		}
+		};
+		comboDias.addActionListener(e -> cargarDia.run());
+		cargarDia.run();
 
-		if (modelo.getRowCount() == 0) {
-			panel.add(new JLabel("No hay sesiones para esta película."), BorderLayout.CENTER);
-		} else {
-			JTable tabla = new JTable(modelo);
-			tabla.setRowHeight(30);
-			tabla.getTableHeader().setFont(new Font("Arial", Font.BOLD, 14));
-			
-			// Butacas de cada Sesion
-			tabla.addMouseListener(new MouseAdapter() {
-				@Override
-				public void mouseClicked(MouseEvent e) {
-					int fila = tabla.getSelectedRow();
-					if (fila!= -1) {
-						new VentanaButacas(sesionesPelicula.get(fila), ventanaCartelera).setVisible(true);
-					}
+		JTable tabla = new JTable(modelo);
+		tabla.setRowHeight(30);
+		tabla.getTableHeader().setFont(new Font("Arial", Font.BOLD, 14));
+
+		// Butacas de cada Sesion
+		tabla.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				int fila = tabla.getSelectedRow();
+				if (fila != -1) {
+					new VentanaButacas(sesionesDelDia.get(fila), ventanaCartelera).setVisible(true);
 				}
-			});
-			
-			panel.add(new JScrollPane(tabla), BorderLayout.CENTER);
-		}
+			}
+		});
+
+		panel.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
 		return panel;
 	}
