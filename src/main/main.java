@@ -30,7 +30,7 @@ public class main {
 
 	}
 	
-	private static List<Pelicula> crearPeliculas() {
+	public static List<Pelicula> crearPeliculas() {
 		List<Pelicula> peliculas = new ArrayList<>();
 		peliculas.add(crearPelicula("256", "Titanic", "Un joven artista y una joven de clase alta se enamoran a bordo del Titanic.",
 				"James Cameron", 1997, 195, 12, "Drama", 4.5, "Leonardo DiCaprio", "Kate Winslet"));
