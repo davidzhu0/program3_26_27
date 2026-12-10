@@ -111,7 +111,7 @@ public class VentanaPremio extends JFrame {
 	private void empezarAGirar() {
 		girando = true;
 		ponerFondo(Color.WHITE); 
-		bBoton.setText("DETENER (o pulsa ESPACIO)");
+		bBoton.setText("DETENER");
 
 		hilo = new Thread(() -> {
 			try {
