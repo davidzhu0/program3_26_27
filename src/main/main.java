@@ -7,6 +7,7 @@ import java.util.List;
 
 import Data.GenerarDatos;
 import Data.LeerCSV;
+import db.GestorBD;
 import domain.Actor;
 import domain.Pelicula;
 import domain.Sala;
@@ -16,6 +17,8 @@ import gui.VentanaCartelera;
 public class main {
 
 	public static void main(String[] args) {
+		
+		GestorBD gestorBD = new GestorBD();   // crea la BD y las tablas si no existe
 		
 		List<Pelicula> peliculas = crearPeliculas();
 		LeerCSV.cargarResenas("resources/data/resenas.csv", peliculas);

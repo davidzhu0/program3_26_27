@@ -16,6 +16,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
+import db.GestorBD;
 import domain.Socio;
 import domain.Usuario;
 
@@ -23,7 +24,7 @@ public class VentanaAcceso extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	private static List<Usuario> usuarios = new ArrayList<>();
+	private static List<Usuario> usuarios = new GestorBD().obtenerUsuarios();
 
 	private VentanaCartelera cartelera;
 	private JFrame volverA;
@@ -172,7 +173,9 @@ public class VentanaAcceso extends JFrame {
 			}
 		}
 
-		usuarios.add(new Usuario("U" + (usuarios.size() + 1), usuario, correo, contrasena, Socio.BASE));
+		Usuario nuevo = new Usuario("U" + (usuarios.size() + 1), usuario, correo, contrasena, Socio.BASE);
+		usuarios.add(nuevo);
+		new GestorBD().insertarUsuarios(nuevo);
 		JOptionPane.showMessageDialog(this, "Cuenta creada. Ya puedes iniciar sesión.");
 		txLogin.setText(usuario);
 		txRegistro.setText("");
