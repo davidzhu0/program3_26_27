@@ -20,6 +20,9 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.SwingConstants;
 import java.awt.CardLayout;
 import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 import javax.swing.JButton;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
@@ -57,7 +60,31 @@ public class VentanaReseñas extends JFrame {
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLayout(new BorderLayout());
 
-		add(new Header(), BorderLayout.NORTH);
+		Header header = new Header();
+		header.getbCartelera().addActionListener(e -> volverACartelera());
+		header.getbPerfil().addActionListener(e -> {
+			if (cartelera != null) {
+				cartelera.abrirPerfil();
+			}
+			dispose();
+		});
+		header.getbJuego().addActionListener(e -> {
+			if (cartelera != null) {
+				boolean sinSesion = cartelera.getUsuario() == null;
+				cartelera.abrirJuego();
+				if (sinSesion) {
+					dispose();
+				}
+			}
+		});
+		add(header, BorderLayout.NORTH);
+
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				volverACartelera();
+			}
+		});
 
 		JPanel pContenido = new JPanel(new BorderLayout(0, 15));
 		pContenido.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
@@ -192,6 +219,12 @@ public class VentanaReseñas extends JFrame {
 		spReparto.setValue(5);
 		comentario.setText("");
 		cardLayout.show(pCentro, "tarjeta");
+	}
+	private void volverACartelera() {
+		if (cartelera != null) {
+			cartelera.setVisible(true);
+		}
+		dispose();
 	}
 
 	public static void main(String[] args) {
