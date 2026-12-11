@@ -1,10 +1,8 @@
 package db;
 
-import java.beans.Statement;
-import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
-
+import java.sql.Statement;
 public class GestorBD {
 	protected static final String DATABASE_FOLDER = "resources/db";
 	protected static final String DATABASE_FILE = DATABASE_FOLDER + "/cine.db";

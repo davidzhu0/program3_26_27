@@ -91,6 +91,9 @@ public class VentanaCartelera extends JFrame {
 			abrirPerfil();
 			setVisible(false);
 		});
+		header.getbResenas().addActionListener(e -> {
+			new VentanaReseñas(this, peliculas).setVisible(true);
+		});
 		
 		header.getbJuego().addActionListener(e->{
 			abrirJuego();
