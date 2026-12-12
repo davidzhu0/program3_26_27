@@ -21,6 +21,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import db.GestorBD;
 import domain.Usuario;
 
 public class VentanaPremio extends JFrame {
@@ -147,6 +148,7 @@ public class VentanaPremio extends JFrame {
 			ponerFondo(Color.YELLOW);
 			if (usuario != null) {
 				usuario.setEntradasGratis(usuario.getEntradasGratis() + 1);
+				new GestorBD().actualizarUsuario(usuario);
 			}
 			JOptionPane.showMessageDialog(this, "Has ganado una entrada gratis!",
 					"Premio!", JOptionPane.INFORMATION_MESSAGE);

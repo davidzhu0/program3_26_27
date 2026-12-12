@@ -10,7 +10,9 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import db.GestorBD;
 import domain.Butaca;
+import domain.Entrada;
 import domain.Sesion;
 import domain.Usuario;
 
@@ -55,6 +57,10 @@ public class VentanaResumen extends JFrame {
 				return;
 			}
 			sesion.getButacasOcupadas().addAll(butacas);
+			GestorBD gestorBD = new GestorBD();
+			for (Butaca b : butacas) {
+				gestorBD.insertarEntradas(new Entrada(usuario, sesion, b, precioEntrada));
+			}
 			JOptionPane.showMessageDialog(this, "Compra realizada a nombre de " + usuario.getNombre() + ".");
 			dispose();
 		});

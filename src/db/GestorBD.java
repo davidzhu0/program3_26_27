@@ -9,9 +9,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-
+import domain.Butaca;
+import domain.Entrada;
+import domain.Sesion;
 import domain.Socio;
 import domain.Usuario;
 public class GestorBD {
@@ -169,5 +173,78 @@ public class GestorBD {
 			ex.printStackTrace();
 		}
 		return usuario;
+	}
+	
+	public void actualizarUsuario(Usuario usuario) {
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "UPDATE USUARIO SET SOCIO = ?, ENTRADAS_GRATIS = ? WHERE ID = ?";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			pstmt.setString(1, usuario.getSocio().name());
+			pstmt.setInt(2, usuario.getEntradasGratis());
+			pstmt.setString(3, usuario.getIdUsuario());
+			int resultado = pstmt.executeUpdate();
+			System.out.println("El resultado de actualizar el usuario " + usuario.getIdUsuario() + " fue: " + resultado);
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al actualizar el usuario: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+	public void insertarEntradas(Entrada... entradas) {
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "INSERT INTO ENTRADA (ID_USUARIO, ID_SESION, FILA, NUMERO, PRECIO) VALUES (?,?,?,?,?)";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			for (Entrada entrada : entradas) {
+				pstmt.setString(1, entrada.getUsuario().getIdUsuario());
+				pstmt.setString(2, entrada.getSesion().getId());
+				pstmt.setInt(3, entrada.getButaca().getFila());
+				pstmt.setInt(4, entrada.getButaca().getNumero());
+				pstmt.setDouble(5, entrada.getPrecio());
+				if (pstmt.executeUpdate() == 1) {
+					System.out.println("Entrada insertada: " + entrada);
+				}
+			}
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al insertar entradas: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+
+	//Marca como ocupadas las butacas ya vendidas de cada sesión (se llama al arrancar)
+	public void cargarButacasOcupadas(List<Sesion> sesiones) {
+		Map<String, Sesion> mapaSesiones = new HashMap<>();
+		for (Sesion s : sesiones) {
+			mapaSesiones.put(s.getId(), s);
+		}
+
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "SELECT * FROM ENTRADA";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) {
+				Sesion sesion = mapaSesiones.get(rs.getString("ID_SESION"));
+				if (sesion != null) {
+					Butaca butaca = buscarButaca(sesion, rs.getInt("FILA"), rs.getInt("NUMERO"));
+					if (butaca != null) {
+						sesion.getButacasOcupadas().add(butaca);
+					}
+				}
+			}
+			rs.close();
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al cargar las butacas ocupadas: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+
+	private Butaca buscarButaca(Sesion sesion, int fila, int numero) {
+		for (Butaca b : sesion.getSala().getButacas()) {
+			if (b.getFila() == fila && b.getNumero() == numero) {
+				return b;
+			}
+		}
+		return null;
 	}
 }

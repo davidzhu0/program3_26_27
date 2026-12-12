@@ -26,6 +26,7 @@ public class main {
 		
 		List<Sala> salas = GenerarDatos.crearSalas();
 		List<Sesion> sesiones = GenerarDatos.generarSesiones(peliculas, salas, LocalDate.now(), 2);
+		gestorBD.cargarButacasOcupadas(sesiones);
 		List<Pelicula> cartelera = GenerarDatos.peliculasEnCartelera(sesiones, LocalDate.now());
 
 		VentanaCartelera v = new VentanaCartelera(cartelera, sesiones);
