@@ -15,6 +15,8 @@ import java.util.Map;
 
 import domain.Butaca;
 import domain.Entrada;
+import domain.Pelicula;
+import domain.Resena;
 import domain.Sesion;
 import domain.Socio;
 import domain.Usuario;
@@ -211,7 +213,7 @@ public class GestorBD {
 		}
 	}
 
-	//Marca como ocupadas las butacas ya vendidas de cada sesión (se llama al arrancar)
+	//Marca como ocupadas las butacas ya vendidas de cada sesión 
 	public void cargarButacasOcupadas(List<Sesion> sesiones) {
 		Map<String, Sesion> mapaSesiones = new HashMap<>();
 		for (Sesion s : sesiones) {
@@ -246,5 +248,53 @@ public class GestorBD {
 			}
 		}
 		return null;
+	}
+	
+	public void insertarResenas(Resena... resenas) {
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "INSERT INTO RESENA (ID_PELICULA, USUARIO, TEXTO, NOTA_GENERAL, NOTA_DIRECCION, NOTA_REPARTO) VALUES (?,?,?,?,?,?)";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			for (Resena resena : resenas) {
+				pstmt.setString(1, resena.getPelicula().getId());
+				pstmt.setString(2, resena.getUsuario());
+				pstmt.setString(3, resena.getTexto());
+				pstmt.setInt(4, resena.getNotaGeneral());
+				pstmt.setInt(5, resena.getNotaDireccion());
+				pstmt.setInt(6, resena.getNotaReparto());
+				if (pstmt.executeUpdate() == 1) {
+					System.out.println("Reseña insertada: " + resena);
+				}
+			}
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al insertar reseñas: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+
+	//Añade a cada película las reseñas guardadas en la BBDD 
+	public void cargarResenas(List<Pelicula> peliculas) {
+		Map<String, Pelicula> mapaPeliculas = new HashMap<>();
+		for (Pelicula p : peliculas) {
+			mapaPeliculas.put(p.getId(), p);
+		}
+
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "SELECT * FROM RESENA";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) {
+				Pelicula pelicula = mapaPeliculas.get(rs.getString("ID_PELICULA"));
+				if (pelicula != null) {
+					pelicula.getResenas().add(new Resena(pelicula, rs.getString("USUARIO"), rs.getString("TEXTO"),
+							rs.getInt("NOTA_GENERAL"), rs.getInt("NOTA_DIRECCION"), rs.getInt("NOTA_REPARTO")));
+				}
+			}
+			rs.close();
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al cargar las reseñas: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
 	}
 }

@@ -30,6 +30,7 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
 import Data.LeerCSV;
+import db.GestorBD;
 import domain.Pelicula;
 
 public class VentanaReseñas extends JFrame {
@@ -119,6 +120,7 @@ public class VentanaReseñas extends JFrame {
 			Resena r = new Resena(p, usuario, com,
 					(int) spGeneral.getValue(), (int) spDireccion.getValue(), (int) spReparto.getValue());
 			p.getResenas().add(r);
+			new GestorBD().insertarResenas(r);
 
 			JOptionPane.showMessageDialog(this, "¡Valoración enviada!");
 			mostrarPelicula(p);

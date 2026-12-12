@@ -22,6 +22,7 @@ public class main {
 		
 		List<Pelicula> peliculas = crearPeliculas();
 		LeerCSV.cargarResenas("resources/data/resenas.csv", peliculas);
+		gestorBD.cargarResenas(peliculas);
 		
 		
 		List<Sala> salas = GenerarDatos.crearSalas();
