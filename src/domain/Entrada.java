@@ -1,13 +1,13 @@
 	package domain;
 	
-	import java.nio.BufferUnderflowException;
+	
 	
 	public class Entrada {
 		private Usuario usuario;
 		private Sesion sesion;
 		private Butaca butaca;
-		private int precio;
-		public Entrada(Usuario usuario, Sesion sesion, Butaca butaca, int precio) {
+		private double precio;
+		public Entrada(Usuario usuario, Sesion sesion, Butaca butaca, double precio) {
 			super();
 			this.usuario = usuario;
 			this.sesion = sesion;
@@ -32,7 +32,7 @@
 		public void setButaca(Butaca butaca) {
 			this.butaca = butaca;
 		}
-		public int getPrecio() {
+		public double getPrecio() {
 			return precio;
 		}
 		public void setPrecio(int precio) {
