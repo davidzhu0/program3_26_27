@@ -27,9 +27,26 @@ public class VentanaResumen extends JFrame {
 		setLocationRelativeTo(null);
 		setLayout(new BorderLayout());
 
-		// De momento descuento fijo: cuando esté el Usuario se sacará de su tipo de socio
-		double descuento = 0.0;
-		double precioEntrada = sesion.getPrecio() * (1 - descuento);
+		Usuario usuarioActual = (cartelera != null) ? cartelera.getUsuario() : null;
+		double descuentoSocio = 0.0;
+		if (usuarioActual != null) {
+		    switch (usuarioActual.getSocio()) {
+		        case SILVER: descuentoSocio = 0.05; break;
+		        case GOLD: descuentoSocio = 0.10; break;
+		        case PLATINUM: descuentoSocio = 0.15; break;
+		        default: descuentoSocio = 0.0;
+		    }
+		}		
+		double descuentoTipo = 0.0;
+		if (usuarioActual != null) {
+		    switch (usuarioActual.getTipoEntrada()) {
+		        case "Niño": descuentoTipo = 0.20; break;
+		        case "Senior": descuentoTipo = 0.30; break;
+		        case "Estudiante": descuentoTipo = 0.15; break;
+		        default: descuentoTipo = 0.0;
+		    }
+		}
+		double precioEntrada = sesion.getPrecio() * (1 - descuentoSocio) * (1 - descuentoTipo);
 		double total = precioEntrada * butacas.size();
 
 		String textoButacas = "";
@@ -43,8 +60,8 @@ public class VentanaResumen extends JFrame {
 		panelDatos.add(new JLabel("Sala: " + sesion.getSala().getNumero()));
 		panelDatos.add(new JLabel("Butacas: " + textoButacas));
 		panelDatos.add(new JLabel("Precio entrada: " + sesion.getPrecio() + " €"));
-		panelDatos.add(new JLabel("Descuento: " + (int) (descuento * 100) + " %"));
-		panelDatos.add(new JLabel("TOTAL: " + String.format("%.2f", total) + " €"));
+		panelDatos.add(new JLabel("Descuento socio: " + (int) (descuentoSocio * 100) + " %"));
+		panelDatos.add(new JLabel("Descuento " + (usuarioActual != null ? usuarioActual.getTipoEntrada() : "Normal") + ": " + (int) (descuentoTipo * 100) + " %"));		panelDatos.add(new JLabel("TOTAL: " + String.format("%.2f", total) + " €"));
 		add(panelDatos, BorderLayout.CENTER);
 
 		JButton btnConfirmar = new JButton("Confirmar compra");

@@ -54,6 +54,11 @@ public class VentanaPerfil extends JFrame {
 				setVisible(false);
 			}
 		});
+		header.getbResenas().addActionListener(e -> {
+			System.out.println("clic en reseñas");
+		    new VentanaReseñas(cartelera, cartelera.getPeliculas()).setVisible(true);
+		    setVisible(false);
+		});
 
 		return header;
 	}
@@ -143,9 +148,19 @@ public class VentanaPerfil extends JFrame {
 			bTipo.setPreferredSize(new Dimension(0, 70));
 			bgTipo.add(bTipo);
 			pBotones.add(bTipo);
+			String tipo = tipos[i];
+			if (usuario != null && usuario.getTipoEntrada().equals(tipo)) {
+			    bTipo.setSelected(true);
+			}
+			bTipo.addActionListener(e -> {
+			    if (usuario != null) {
+			        usuario.setTipoEntrada(tipo);
+			    }
+			});
 		}
-		bgTipo.getElements().nextElement().setSelected(true);
-
+		if (usuario == null) {
+		    bgTipo.getElements().nextElement().setSelected(true);
+		}
 		JPanel pArriba = new JPanel(new BorderLayout(0, 10));
 		pArriba.add(lbEntradas, BorderLayout.NORTH);
 		pArriba.add(pLista, BorderLayout.CENTER);

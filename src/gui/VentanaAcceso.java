@@ -69,6 +69,12 @@ public class VentanaAcceso extends JFrame {
 				dispose();
 			}
 		});
+		header.getbResenas().addActionListener(e -> {
+		    if (cartelera != null) {
+		        new VentanaReseñas(cartelera, cartelera.getPeliculas()).setVisible(true);
+		        dispose();
+		    }
+		});
 
 		return header;
 	}

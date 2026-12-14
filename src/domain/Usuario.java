@@ -8,6 +8,7 @@ public class Usuario {
 	private String contrasena;
 	private Socio socio;
 	private int entradasGratis = 0;
+	private String tipoEntrada = "Normal";
 
 	public Usuario(String idUsuario, String nombre, String correo, String contrasena, Socio socio) {
 		super();
@@ -56,6 +57,12 @@ public class Usuario {
 
 	public void setSocio(Socio socio) {
 		this.socio = socio;
+	}
+	public String getTipoEntrada() {
+	    return tipoEntrada;
+	}
+	public void setTipoEntrada(String tipoEntrada) {
+	    this.tipoEntrada = tipoEntrada;
 	}
 
 	@Override
