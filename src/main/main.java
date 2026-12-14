@@ -1,7 +1,6 @@
 package main;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,11 +22,10 @@ public class main {
 		List<Pelicula> peliculas = crearPeliculas();
 		LeerCSV.cargarResenas("resources/data/resenas.csv", peliculas);
 		gestorBD.cargarResenas(peliculas);
-		
-		
 		List<Sala> salas = GenerarDatos.crearSalas();
 		List<Sesion> sesiones = GenerarDatos.generarSesiones(peliculas, salas, LocalDate.now(), 2);
 		gestorBD.cargarButacasOcupadas(sesiones);
+		gestorBD.cargarButacasDeshabilitadas(salas);
 		List<Pelicula> cartelera = GenerarDatos.peliculasEnCartelera(sesiones, LocalDate.now());
 
 		VentanaCartelera v = new VentanaCartelera(cartelera, sesiones);
