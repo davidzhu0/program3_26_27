@@ -28,7 +28,7 @@ public class VentanaPremio extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	private static final int NUMEROS = 2;
+	private static final int NUMEROS = 10;
 	private static final int TIRADAS_MAX = 3;
 
 	private transient Usuario usuario;
