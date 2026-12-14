@@ -8,6 +8,7 @@ public class Sala {
 	private int filas;
 	private int butacasPorFila;
 	private List<Butaca> butacas;
+	private List<Butaca> butacasDeshabilitadas = new ArrayList<>();
 
 	public Sala() {
 		super();
@@ -64,5 +65,9 @@ public class Sala {
 	public String toString() {
 		return "Sala [numero=" + numero + ", filas=" + filas + ", butacasPorFila=" + butacasPorFila
 				+ ", butacas=" + butacas.size() + "]";
+	}
+	
+	public List<Butaca> getButacasDeshabilitadas() {
+		return butacasDeshabilitadas;
 	}
 }

@@ -19,6 +19,7 @@ import domain.Pelicula;
 import domain.Resena;
 import domain.Sesion;
 import domain.Socio;
+import domain.Sala;
 import domain.Usuario;
 public class GestorBD {
 	protected static final String DATABASE_FOLDER = "resources/db";
@@ -64,6 +65,17 @@ public class GestorBD {
 	                 + " NOTA_DIRECCION INTEGER,\n"
 	                 + " NOTA_REPARTO INTEGER\n"
 	                 + ");";
+			
+			String sqlButacaDeshabilitada = "CREATE TABLE IF NOT EXISTS BUTACA_DESHABILITADA (\n"
+	                 + " NUMERO_SALA INTEGER NOT NULL,\n"
+	                 + " FILA INTEGER NOT NULL,\n"
+	                 + " NUMERO INTEGER NOT NULL,\n"
+	                 + " PRIMARY KEY (NUMERO_SALA, FILA, NUMERO)\n"
+	                 + ");";
+
+			//EL ADMIN ES(usuario: admin, contraseña: admin)
+			String sqlAdmin = "INSERT OR IGNORE INTO USUARIO (ID, NOMBRE, CORREO, CONTRASENA, SOCIO, ENTRADAS_GRATIS) " 
+					+ "VALUES ('ADMIN', 'admin', 'admin@cine.com', 'admin', 'BASE', 0);";
 
 			if (!stmt.execute(sqlUsuario)) {
 				System.out.println("- Se ha creado la tabla Usuario");
@@ -74,6 +86,10 @@ public class GestorBD {
 			if (!stmt.execute(sqlResena)) {
 				System.out.println("- Se ha creado la tabla Resena");
 			}
+			if (!stmt.execute(sqlButacaDeshabilitada)) {
+				System.out.println("- Se ha creado la tabla Butaca_Deshabilitada");
+			}
+			stmt.executeUpdate(sqlAdmin);
 		} catch (Exception ex) {
 			System.err.format("* Error al crear la BBDD: %s", ex.getMessage());
 			ex.printStackTrace();
@@ -272,7 +288,7 @@ public class GestorBD {
 		}
 	}
 
-	//Añade a cada película las reseñas guardadas en la BBDD 
+	//Añade a cada película las reseñas guardadas en la BD
 	public void cargarResenas(List<Pelicula> peliculas) {
 		Map<String, Pelicula> mapaPeliculas = new HashMap<>();
 		for (Pelicula p : peliculas) {
@@ -294,6 +310,69 @@ public class GestorBD {
 			pstmt.close();
 		} catch (Exception ex) {
 			System.err.format("\n* Error al cargar las reseñas: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+	public void insertarButacaDeshabilitada(Butaca butaca) {
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "INSERT INTO BUTACA_DESHABILITADA (NUMERO_SALA, FILA, NUMERO) VALUES (?,?,?)";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			pstmt.setInt(1, butaca.getSala().getNumero());
+			pstmt.setInt(2, butaca.getFila());
+			pstmt.setInt(3, butaca.getNumero());
+			if (pstmt.executeUpdate() == 1) {
+				System.out.println("Butaca deshabilitada: sala " + butaca.getSala().getNumero()
+						+ ", fila " + butaca.getFila() + ", butaca " + butaca.getNumero());
+			}
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al deshabilitar la butaca: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+
+	public void borrarButacaDeshabilitada(Butaca butaca) {
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "DELETE FROM BUTACA_DESHABILITADA WHERE NUMERO_SALA = ? AND FILA = ? AND NUMERO = ?";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			pstmt.setInt(1, butaca.getSala().getNumero());
+			pstmt.setInt(2, butaca.getFila());
+			pstmt.setInt(3, butaca.getNumero());
+			if (pstmt.executeUpdate() == 1) {
+				System.out.println("Butaca habilitada de nuevo: sala " + butaca.getSala().getNumero()
+						+ ", fila " + butaca.getFila() + ", butaca " + butaca.getNumero());
+			}
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al habilitar la butaca: %s", ex.getMessage());
+			ex.printStackTrace();
+		}
+	}
+
+	public void cargarButacasDeshabilitadas(List<Sala> salas) {
+		Map<Integer, Sala> mapaSalas = new HashMap<>();
+		for (Sala s : salas) {
+			mapaSalas.put(s.getNumero(), s);
+		}
+
+		try (Connection con = DriverManager.getConnection(CONNECTION_STRING)) {
+			String sql = "SELECT * FROM BUTACA_DESHABILITADA";
+			PreparedStatement pstmt = con.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) {
+				Sala sala = mapaSalas.get(rs.getInt("NUMERO_SALA"));
+				if (sala != null) {
+					for (Butaca b : sala.getButacas()) {
+						if (b.getFila() == rs.getInt("FILA") && b.getNumero() == rs.getInt("NUMERO")) {
+							sala.getButacasDeshabilitadas().add(b);
+						}
+					}
+				}
+			}
+			rs.close();
+			pstmt.close();
+		} catch (Exception ex) {
+			System.err.format("\n* Error al cargar las butacas deshabilitadas: %s", ex.getMessage());
 			ex.printStackTrace();
 		}
 	}
