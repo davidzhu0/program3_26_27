@@ -54,6 +54,11 @@ public class VentanaPerfil extends JFrame {
 				setVisible(false);
 			}
 		});
+		header.getbResenas().addActionListener(e -> {
+			System.out.println("clic en reseñas");
+		    new VentanaReseñas(cartelera, cartelera.getPeliculas()).setVisible(true);
+		    setVisible(false);
+		});
 
 		return header;
 	}

@@ -104,6 +104,14 @@ public class VentanaCartelera extends JFrame {
 		return header;
 	}
 
+	public List<Pelicula> getPeliculas() {
+		return peliculas;
+	}
+
+	public void setPeliculas(List<Pelicula> peliculas) {
+		this.peliculas = peliculas;
+	}
+
 	public static JLabel crearPoster(Pelicula p, int ancho, int alto) {
 		JLabel lblPoster = new JLabel("Sin póster", SwingConstants.CENTER);
 		lblPoster.setPreferredSize(new Dimension(ancho, alto));

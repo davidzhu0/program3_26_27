@@ -17,6 +17,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import java.awt.FlowLayout;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
 import javax.swing.SwingConstants;
 import java.awt.CardLayout;
 import java.awt.GridLayout;
@@ -50,6 +51,13 @@ public class VentanaReseñas extends JFrame {
 	private JSpinner spReparto = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
 	private JTextField comentario = new JTextField();
 	private JButton bEnviar = new JButton("Enviar valoración");
+	private DefaultListModel<String> modeloResenas = new DefaultListModel<>();
+	private JList<String> listaResenas = new JList<>(modeloResenas);
+	private JPanel pPosterLista = new JPanel(new BorderLayout());
+	private JLabel lbNombreLista = new JLabel();
+	private JButton bHacerResena = new JButton("Hacer reseña");
+	private JButton bVolver = new JButton("← Volver al listado");
+	
 	
 	public VentanaReseñas(VentanaCartelera cartelera, List<Pelicula> peliculas) {
 		this.cartelera = cartelera;
@@ -96,12 +104,13 @@ public class VentanaReseñas extends JFrame {
 		lbVacio.setFont(new Font("Arial", Font.ITALIC, 16));
 		pCentro.add(lbVacio, "vacio");
 		pCentro.add(crearTarjeta(), "tarjeta");
+		pCentro.add(crearListado(), "listado");
 		pContenido.add(pCentro, BorderLayout.CENTER);
 		add(pContenido, BorderLayout.CENTER);
 		cbPeliculas.addActionListener(e -> {
 			Pelicula p = (Pelicula) cbPeliculas.getSelectedItem();
 			if (p != null) {
-				mostrarPelicula(p);
+				mostrarListado(p);
 			}
 		});
 		bEnviar.addActionListener(e -> {
@@ -123,11 +132,20 @@ public class VentanaReseñas extends JFrame {
 			new GestorBD().insertarResenas(r);
 
 			JOptionPane.showMessageDialog(this, "¡Valoración enviada!");
+			mostrarListado(p);		
+			});
+		bHacerResena.addActionListener(e -> {
+			Pelicula p = (Pelicula) cbPeliculas.getSelectedItem();
+			if (p == null) {
+				JOptionPane.showMessageDialog(this, "Primero elige una película.");
+				return;
+			}
 			mostrarPelicula(p);
 		});
+		bVolver.addActionListener(e -> mostrarListado((Pelicula) cbPeliculas.getSelectedItem()));
 	}
 	private JPanel crearPanelArriba() {
-		JLabel lbTitulo = new JLabel("Valorar una película");
+		JLabel lbTitulo = new JLabel("Reseñas");
 		lbTitulo.setFont(new Font("Arial", Font.BOLD, 24));
 
 		for (Pelicula p : peliculas) {
@@ -158,6 +176,7 @@ public class VentanaReseñas extends JFrame {
 		JPanel panel = new JPanel(new BorderLayout(0, 10));
 		panel.add(lbTitulo, BorderLayout.NORTH);
 		panel.add(pFila, BorderLayout.CENTER);
+		panel.add(bHacerResena, BorderLayout.EAST);
 		return panel;
 	}
 	
@@ -187,6 +206,25 @@ public class VentanaReseñas extends JFrame {
 
 		return tarjeta;
 	}
+	private JPanel crearListado() {
+		JPanel tarjeta = new JPanel(new BorderLayout(25, 0));
+		tarjeta.setBackground(Color.WHITE);
+		tarjeta.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(Color.LIGHT_GRAY), BorderFactory.createEmptyBorder(20, 20, 20, 20)));
+
+		pPosterLista.setOpaque(false);
+		lbNombreLista.setFont(new Font("Arial", Font.BOLD, 18));
+		lbNombreLista.setVerticalAlignment(SwingConstants.TOP);
+
+		JPanel pIzquierda = new JPanel(new BorderLayout(0, 10));
+		pIzquierda.setOpaque(false);
+		pIzquierda.add(pPosterLista, BorderLayout.NORTH);
+		pIzquierda.add(lbNombreLista, BorderLayout.CENTER);
+		tarjeta.add(pIzquierda, BorderLayout.WEST);
+
+		tarjeta.add(new JScrollPane(listaResenas), BorderLayout.CENTER);
+		return tarjeta;
+	}
 	private JPanel crearFormulario() {
 		JPanel pNotas = new JPanel(new GridLayout(3, 2, 10, 8));
 		pNotas.setOpaque(false);
@@ -202,8 +240,11 @@ public class VentanaReseñas extends JFrame {
 		panel.setOpaque(false);
 		panel.add(pNotas, BorderLayout.NORTH);
 		panel.add(new JScrollPane(comentario), BorderLayout.CENTER);
-		panel.add(bEnviar, BorderLayout.SOUTH);
-		return panel;
+		JPanel pBotones = new JPanel(new BorderLayout());
+		pBotones.setOpaque(false);
+		pBotones.add(bVolver, BorderLayout.WEST);
+		pBotones.add(bEnviar, BorderLayout.EAST);
+		panel.add(pBotones, BorderLayout.SOUTH);		return panel;
 	}
 
 	
@@ -222,6 +263,27 @@ public class VentanaReseñas extends JFrame {
 		comentario.setText("");
 		cardLayout.show(pCentro, "tarjeta");
 	}
+	private void mostrarListado(Pelicula p) {
+		lbNombreLista.setText(p.getNombre());
+		pPosterLista.removeAll();
+		pPosterLista.add(VentanaCartelera.crearPoster(p, 170, 255), BorderLayout.NORTH);
+		pPosterLista.revalidate();
+		pPosterLista.repaint();
+		
+		modeloResenas.clear();
+		for (Resena r : p.getResenas()) {
+			String notas = "Sin nota";
+			if (r.getNotaGeneral() > 0) {
+				notas = "General " + r.getNotaGeneral() + " · Dirección " + r.getNotaDireccion() + " · Reparto " + r.getNotaReparto();
+			}
+			modeloResenas.addElement(r.getUsuario() + "  (" + notas + "):  " + r.getTexto());
+		}
+		if (modeloResenas.isEmpty()) {
+			modeloResenas.addElement("Todavía no hay reseñas de esta película");
+		}
+		cardLayout.show(pCentro, "listado");
+	
+	}
 	private void volverACartelera() {
 		if (cartelera != null) {
 			cartelera.setVisible(true);
@@ -231,7 +293,7 @@ public class VentanaReseñas extends JFrame {
 
 	public static void main(String[] args) {
 		List<Pelicula> peliculas = main.main.crearPeliculas();
-		LeerCSV.cargarResenas("resources/data/resenas.csv", peliculas);
+		new GestorBD().cargarResenas(peliculas);
 		new VentanaReseñas(null, peliculas).setVisible(true);
 	}
 }
